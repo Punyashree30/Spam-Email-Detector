@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Spam Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── TOP BAR ──────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="10" fill="#EA4335"/>
+        <path d="M7 12l11 8 11-8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="7" y="12" width="22" height="14" rx="1.5" stroke="#fff" stroke-width="2.2" fill="none"/>
+        <path d="M14 19l2.5 2.5 5-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">SpamDetector</span>
+      <span class="brand-sub">ML-Powered Email Filter</span>
+    </div>
+  </div>
+
+  <nav class="topnav">
+    <button class="topnav-item active" id="nav-inbox" onclick="showView('inbox')">
+      <svg viewBox="0 0 24 24" width="15" height="15"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill="currentColor"/></svg>
+      Demo Inbox
+      <span class="nav-badge" id="spam-badge" style="display:none"></span>
+    </button>
+    <button class="topnav-item" id="nav-paste" onclick="showView('paste')">
+      <svg viewBox="0 0 24 24" width="15" height="15"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 4H7v-2h4v2zm2 4H7v-2h6v2zm2-8H7V7h5.5L15 9.5V11z" fill="currentColor"/></svg>
+      Paste &amp; Detect
+    </button>
+    <button class="topnav-item" id="nav-upload" onclick="showView('upload')">
+      <svg viewBox="0 0 24 24" width="15" height="15"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" fill="currentColor"/></svg>
+      Upload .eml
+    </button>
+    <button class="topnav-item" id="nav-stats" onclick="showView('stats')">
+      <svg viewBox="0 0 24 24" width="15" height="15"><path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      Statistics
+    </button>
+  </nav>
+
+  <div class="model-badge">
+    <span class="model-dot"></span> Model Active
+  </div>
+</header>
+
+<!-- ── PAGE BODY ─────────────────────────────────────────── -->
+<div class="page">
+
+  <!-- ════════ VIEW: DEMO INBOX ════════ -->
+  <section class="view active" id="view-inbox">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Demo Inbox</h1>
+        <p class="view-desc">12 preloaded emails — click Scan to classify them all instantly</p>
+      </div>
+      <button class="btn-red" id="scan-btn" onclick="loadDemoEmails()">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/></svg>
+        Scan Inbox
+      </button>
+    </div>
+
+    <div class="summary-bar" id="summary-bar" style="display:none">
+      <div class="pill pill-spam">🚨 <span id="sum-spam">0</span> Spam</div>
+      <div class="pill pill-safe">✅ <span id="sum-safe">0</span> Safe</div>
+      <div class="pill pill-total">📧 <span id="sum-total">0</span> Total</div>
+    </div>
+
+    <div class="center-loader" id="inbox-loader" style="display:none">
+      <div class="spinner"></div>
+      <p>Scanning &amp; classifying emails…</p>
+    </div>
+
+    <div class="email-table-wrap" id="email-list">
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p class="empty-title">Inbox is empty</p>
+        <p class="empty-sub">Click <strong>Scan Inbox</strong> to load and classify demo emails</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ VIEW: PASTE & DETECT ════════ -->
+  <section class="view" id="view-paste">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Paste &amp; Detect</h1>
+        <p class="view-desc">Copy any email text and paste it below to instantly check if it's spam</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-label">📋 Email Content</div>
+        <textarea id="paste-input" class="email-textarea"
+          placeholder="Paste your email text here…&#10;&#10;Try something like:&#10;&quot;Congratulations! You have won a $1000 gift card. Click here to claim your prize now!&quot;"></textarea>
+        <div class="panel-actions">
+          <button class="btn-ghost" onclick="clearPaste()">✕ Clear</button>
+          <button class="btn-red" onclick="analyzeText()">🔍 Analyze Email</button>
+        </div>
+        <div class="inline-loader" id="paste-loader" style="display:none">
+          <div class="spinner small"></div> Analyzing…
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">🎯 Detection Result</div>
+        <div class="result-placeholder" id="paste-placeholder">
+          <div class="ph-icon">🔍</div>
+          <p>Result will appear here after analysis</p>
+        </div>
+        <div id="paste-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ VIEW: UPLOAD EML ════════ -->
+  <section class="view" id="view-upload">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Upload .eml File</h1>
+        <p class="view-desc">Upload a real exported email file from Gmail, Outlook, or Thunderbird</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-label">📁 Select File</div>
+        <div class="drop-zone" id="drop-zone"
+             onclick="document.getElementById('eml-input').click()"
+             ondragover="handleDragOver(event)"
+             ondrop="handleDrop(event)"
+             ondragleave="handleDragLeave(event)">
+          <div class="drop-icon">📂</div>
+          <p class="drop-title">Drag &amp; drop your <strong>.eml</strong> file here</p>
+          <p class="drop-sub">or click to browse your files</p>
+          <input type="file" id="eml-input" accept=".eml" style="display:none" onchange="handleFileSelect(event)" />
+        </div>
+
+        <div class="how-to-box">
+          <p class="how-to-title">How to export a .eml file</p>
+          <div class="how-to-item"><span class="client-tag ct-gmail">Gmail</span> Open email → ⋮ More → <em>Download message</em></div>
+          <div class="how-to-item"><span class="client-tag ct-outlook">Outlook</span> File → Save As → <em>.eml format</em></div>
+          <div class="how-to-item"><span class="client-tag ct-thunder">Thunderbird</span> Right-click → <em>Save As</em> → .eml</div>
+        </div>
+
+        <div class="inline-loader" id="eml-loader" style="display:none">
+          <div class="spinner small"></div> Parsing .eml file…
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">🎯 Detection Result</div>
+        <div class="result-placeholder" id="eml-placeholder">
+          <div class="ph-icon">📄</div>
+          <p>Upload a .eml file to see result</p>
+        </div>
+        <div id="eml-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ VIEW: STATISTICS ════════ -->
+  <section class="view" id="view-stats">
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Statistics</h1>
+        <p class="view-desc">Visual breakdown of spam detection results from Demo Inbox</p>
+      </div>
+    </div>
+
+    <div class="no-data-box" id="no-data-msg">
+      <div style="font-size:52px; margin-bottom:12px">📊</div>
+      <p style="font-weight:600; font-size:16px; margin-bottom:6px">No data yet</p>
+      <p style="color:var(--gray-500); margin-bottom:20px">Scan the Demo Inbox first to generate statistics</p>
+      <button class="btn-red" onclick="showView('inbox'); loadDemoEmails()">Scan Demo Inbox</button>
+    </div>
+
+    <div id="stats-content" style="display:none">
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-emoji">📧</div>
+          <div class="stat-num" id="stat-total">0</div>
+          <div class="stat-lbl">Total Scanned</div>
+        </div>
+        <div class="stat-card stat-card-spam">
+          <div class="stat-emoji">🚨</div>
+          <div class="stat-num red" id="stat-spam">0</div>
+          <div class="stat-lbl">Spam Detected</div>
+        </div>
+        <div class="stat-card stat-card-safe">
+          <div class="stat-emoji">✅</div>
+          <div class="stat-num green" id="stat-safe">0</div>
+          <div class="stat-lbl">Safe Emails</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-emoji">📈</div>
+          <div class="stat-num" id="stat-rate">0%</div>
+          <div class="stat-lbl">Spam Rate</div>
+        </div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-box">
+          <div class="chart-title">Spam vs Safe Distribution</div>
+          <div class="chart-area"><canvas id="pie-chart"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">Spam Probability Spread</div>
+          <div class="chart-area"><canvas id="bar-chart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ── MODAL ─────────────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-top">
+      <div class="modal-sender-wrap">
+        <div class="modal-avatar" id="modal-avatar"></div>
+        <div>
+          <div class="modal-sender" id="modal-sender"></div>
+          <div class="modal-date" id="modal-date"></div>
+        </div>
+      </div>
+      <button class="modal-close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-subject" id="modal-subject"></div>
+    <div id="modal-verdict"></div>
+    <div class="modal-divider"></div>
+    <div class="modal-body-text" id="modal-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
